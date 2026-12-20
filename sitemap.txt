@@ -5,3 +5,5 @@ https://daniloantunez.github.io/csv-check/
 https://daniloantunez.github.io/sql-tools/
 https://daniloantunez.github.io/json-validator/
 https://daniloantunez.github.io/chargeback-simulator/
+https://daniloantunez.github.io/autor/
+https://daniloantunez.github.io/libro/
