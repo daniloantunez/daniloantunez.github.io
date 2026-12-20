@@ -1,0 +1,33 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Conciliación en SQL con datos sintéticos | Danilo Antunez · Honduras</title><meta name="description" content="Una consulta reproducible en SQLite para encontrar cuatro discrepancias ocultas en dos totales iguales. Incluye datos sintéticos y resultados en lempiras."><link rel="canonical" href="https://daniloantunez.github.io/conciliacion-sql/"><style>body{font:17px/1.6 system-ui;color:#173344;max-width:780px;margin:auto;padding:5%}a,summary,b{color:#066e64}h1{font-size:clamp(32px,5vw,54px);line-height:1.08;letter-spacing:-.04em}pre{background:#112c38;color:#eefbff;padding:20px;overflow:auto;font-size:14px}td,th{padding:8px;border-bottom:1px solid #bdd;text-align:left}table{width:100%;border-collapse:collapse}summary{cursor:pointer;font-weight:bold}aside{background:#e6f6f2;padding:18px}footer{margin:3em 0;font-size:14px}</style>
+<nav><a href="/">Danilo Antunez Labs</a> · <a href="/autor/">Autor</a> · Tegucigalpa, Honduras</nav>
+<h1>Los dos totales dan L 280. ¿Cuáles pagos hay que revisar?</h1>
+<p>El comercio registró cuatro ventas. El banco reportó cinco abonos. Al restar ambos totales obtenés cero, pero solo una referencia coincide en importe y cantidad de movimientos.</p>
+<aside><b>Ejercicio de conciliación con SQLite</b><br>Copiá la consulta completa en SQLite. Los nueve movimientos son ficticios. Cada importe está en centavos de lempira. En este ejemplo se espera un abono por venta, sin comisiones y dentro del mismo corte.</aside>
+<h2>Agrupá antes de comparar</h2><p>Si unís directamente ambas listas por referencia, los dos abonos de HN04 repiten la venta de L 30 en el resultado. Para evitarlo, reuní los movimientos en una sola tabla y contá cada origen por separado. La diferencia es venta menos abono.</p>
+<pre><code>WITH movimientos(origen, referencia, centavos) AS (
+  VALUES ('venta','HN01',12000), ('venta','HN02',8000),
+         ('venta','HN03',5000),  ('venta','HN04',3000),
+         ('banco','HN01',12000), ('banco','HN02',7500),
+         ('banco','HN04',3000),  ('banco','HN04',3000),
+         ('banco','HN05',2500)
+), por_ref AS (
+  SELECT referencia,
+    SUM(CASE WHEN origen='venta' THEN 1 ELSE 0 END) AS ventas,
+    SUM(CASE WHEN origen='banco' THEN 1 ELSE 0 END) AS abonos,
+    SUM(CASE WHEN origen='venta' THEN centavos
+             ELSE -centavos END) AS diferencia
+  FROM movimientos GROUP BY referencia
+)
+SELECT referencia, ventas, abonos, diferencia,
+  CASE WHEN ventas=0 THEN 'Sin venta'
+       WHEN abonos=0 THEN 'Sin abono'
+       WHEN ventas>1 OR abonos>1 THEN 'Revisar repetición'
+       WHEN diferencia&lt;>0 THEN 'Importe distinto'
+       ELSE 'Coincide' END AS resultado
+FROM por_ref ORDER BY referencia;</code></pre>
+<details open><summary>Verificar el resultado en lempiras</summary>
+<table><tr><th>Ref.</th><th>Diferencia</th><th>Resultado</th></tr><tr><td>HN01</td><td>0</td><td>Coincide</td></tr><tr><td>HN02</td><td>+5</td><td>Importe distinto</td></tr><tr><td>HN03</td><td>+50</td><td>Sin abono</td></tr><tr><td>HN04</td><td>−30</td><td>Revisar repetición</td></tr><tr><td>HN05</td><td>−25</td><td>Sin venta</td></tr></table></details>
+<h2>¿Qué comprobarías primero?</h2><p>Buscá el identificador bancario de cada abono de HN04. Si el archivo se importó dos veces, corregir la carga puede resolver la diferencia. Si los identificadores son distintos, revisá si hubo dos pagos. Para HN03 y HN05 compará también los cortes vecinos antes de clasificar un faltante.</p>
+<p><b>Probá un cambio.</b> Quitá uno de los dos abonos HN04. La diferencia total sube a L 30, aunque ahora tenés una referencia más conciliada. Por eso conviene reportar tanto el saldo como el número de excepciones.</p>
+<p><a href="/settlement/">Probar la calculadora de liquidaciones</a> · <a href="/libro/">Leer Ingeniería de pagos digitales en Latinoamérica</a></p>
+<footer>Danilo Antunez · Honduras · Texto, código y datos sintéticos generados con inteligencia artificial. Consulta probada en SQLite. Sin datos de clientes.</footer></html>
