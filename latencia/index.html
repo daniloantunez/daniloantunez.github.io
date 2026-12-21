@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Latencia de pagos y percentiles p95 y p99 | Danilo Antunez</title>
+<link rel="canonical" href="https://daniloantunez.github.io/latencia/">
+<meta name="description" content="Simulá cien pagos y observá cómo unos pocos retrasos afectan la media, el p95 y el p99. Ejercicio de Danilo Antunez, Honduras.">
+<style>
+body{max-width:780px;margin:auto;padding:4vw;font:17px/1.55 system-ui;color:#12394a}a{color:#036861}h1{font-size:clamp(32px,5vw,54px);line-height:1.06}section{padding:5%;background:#eef6f6;border-radius:18px}input{display:block;width:100%;accent-color:#046858;margin:18px 0}output{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;font-variant-numeric:tabular-nums}b{display:block;font-size:1.6rem}#bar{background:#007269;height:20px;border-radius:7px;overflow:hidden}#slow{background:#bf5229;height:100%;margin-left:auto}footer{border-top:1px solid #bcc;padding:1em 0;font-size:.88em}
+</style>
+<main><a href="/">← Danilo Antunez Labs</a> · Honduras
+<h1>¿Cuántos pagos lentos puede ocultar el p95?</h1>
+<p>Imaginá 100 compras. La mayoría recibe respuesta en 300 ms. Un grupo espera 4 segundos. Mové el control y observá cuándo cambia cada indicador.</p>
+<section><label for="n">Pagos lentos por cada 100 · <strong id="count">5</strong></label>
+<input id="n" type="range" min="0" max="20" value="5">
+<div id="bar"><div id="slow"></div></div><p>Verde · 300 ms &nbsp; Naranja · 4 000 ms</p>
+<output aria-live="polite" for="n"></output></section>
+<h2>Probá con cinco y después con seis</h2>
+<p>Con cinco pagos lentos, la media llega a 485 ms. Al ordenar los tiempos de menor a mayor, el pago número 95 todavía tarda 300 ms. Con seis lentos, el número 95 ya tarda 4 000 ms, aunque la media solo sube 37 ms.</p>
+<p>Por eso conviene acompañar el p95 con la proporción que supera un umbral concreto, por ejemplo dos segundos. Si un sistema descarta las operaciones que vencen sin respuesta, hay que contarlas por separado para entender la espera real.</p>
+<h2>Cómo reproducirlo</h2><p>Usamos el método de rango más próximo. Ordená las observaciones y tomá la posición que resulta de multiplicar el percentil por el tamaño de la muestra y redondear hacia arriba, contando desde uno. Algunas bibliotecas interpolan y darán resultados diferentes.</p>
+<footer>Danilo Antunez · Datos sintéticos · Elaborado con asistencia de IA · <a href="/autor/">Sobre el autor</a></footer></main>
+<script>
+const el=id=>document.getElementById(id)
+function draw(){
+const k=Number(el('n').value), times=Array.from({length:100},(_,i)=>i<100-k?300:4000)
+el('slow').style.width=k+'%'
+el('count').textContent=k
+document.querySelector('output').innerHTML=[['Media',times.reduce((a,b)=>a+b)/100],['p95',times[94]],['p99',times[98]]].map(([label,value])=>label+'<b>'+value+' ms</b>').map(x=>'<div>'+x+'</div>').join('')
+}
+el('n').oninput=draw
+draw()
+</script></html>
