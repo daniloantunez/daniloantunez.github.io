@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+<title>Danilo Antunez Labs · Honduras</title>
+<link>https://daniloantunez.github.io/</link>
+<description>Ejercicios de ingeniería de pagos y análisis de datos. Resúmenes con asistencia de IA.</description>
+<language>es-HN</language>
+<atom:link href="https://daniloantunez.github.io/feed.xml" rel="self" type="application/rss+xml"/>
+<item>
+<title>¿Cuántos pagos lentos puede ocultar el p95?</title>
+<link>https://daniloantunez.github.io/latencia/</link>
+<guid isPermaLink="true">https://daniloantunez.github.io/latencia/</guid>
+<description>Una simulación de cien compras permite comparar la media, el p95 y el p99 al variar la cantidad de demoras.</description>
+</item>
+<item>
+<title>Cinco ejercicios sobre pagos y calidad de datos</title>
+<link>https://daniloantunez.github.io/autor/</link>
+<guid isPermaLink="true">https://daniloantunez.github.io/autor/</guid>
+<description>Recursos de Danilo Antunez sobre disponibilidad, abandono de compras, reintentos, latencia y clasificación de consultas.</description>
+</item>
+<item>
+<title>Cómo conciliar ventas y depósitos con SQLite</title>
+<link>https://daniloantunez.github.io/conciliacion-sql/</link>
+<guid isPermaLink="true">https://daniloantunez.github.io/conciliacion-sql/</guid>
+<description>Un ejercicio reproducible para identificar diferencias de conciliación con datos sintéticos.</description>
+</item>
+<item>
+<title>Ingeniería de pagos digitales en Latinoamérica</title>
+<link>https://daniloantunez.github.io/libro/</link>
+<guid isPermaLink="true">https://daniloantunez.github.io/libro/</guid>
+<description>Lectura en línea sobre el diseño y la operación de sistemas de pagos.</description>
+</item>
+</channel>
+</rss>
